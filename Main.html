@@ -1,0 +1,151 @@
+<html>
+    <head>
+    
+        <title>Password Control</title>
+        <style>
+                    body {
+            background: #0d0d0d;
+            color: #e6e6e6;
+            font-family: Consolas, "Courier New", monospace;
+            zoom: 1.8;
+            padding: 20px;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        td {
+            padding: 10px 0;
+        }
+
+        input[type="number"] {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #00ff9d;
+            padding: 5px 10px;
+            width: 120px;
+            font-size: 16px;
+            border-radius: 4px;
+        }
+
+        button {
+            background: #111;
+            border: 1px solid #00ff9d;
+            color: #00ff9d;
+            padding: 8px 14px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #00ff9d;
+            color: #111;
+        }
+
+        #Table01 tr td {
+            font-size: 16px;
+            color: #ccc;
+        }
+
+        .log-entry {
+            color: #00ff9d;
+        }
+        </style>
+
+        <script>
+            function PassControl(){
+                let TEXT = document.getElementById("I1").value;
+                let Par = document.getElementById("P1");
+                let PassCharacter = ["!", "@", "#", "$", "%", "^", "&", "*", "(", ")", "_", "-", "+", "=", ":", ";", "?", ".", ">", "<", "\\", "|", "[", "]", "{", "}"];
+                let PassNumber = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+                let TEXTarr = TEXT.split("");
+                let TEXTarrFinal = TEXT.split("");
+                let i=0;
+                if (TEXT.length < 10) {
+                   Par.innerText="The text must be most long height characters";
+                   return
+                }else{
+                     Par.innerText="";
+                }
+                if (!PassCharacter.some(c => TEXT.includes(c))) {
+                     Par.innerText="the text must contain at least one special character";
+                     return
+                }else{
+                    Par.innerText="";
+                }
+                if (!PassNumber.some(c => TEXT.includes(c))) {
+                     Par.innerText="the text must contain at least one number";
+                     return
+                }else{
+                    Par.innerText="";
+                }
+                
+                TEXTarr.forEach(char => {
+                    if(char == TEXTarr[i+1]){if(char == TEXTarr[i+2]){
+                        Par.innerText="the text must cannot contain repeated world ";
+                        return
+                    }} 
+                    i++;
+                });
+
+            }
+                async function generatePassword() {
+                    let seed = document.getElementById("I2").value;
+                    let length = document.getElementById("I3").value;
+                    let TEXT = document.getElementById("I1");
+
+                    if (!seed || seed.trim() === "") {
+                        console.log("Seed is empty");
+                        return;
+                    }
+
+                    if (!length || length <= 0) {
+                        console.log("Length invalid");
+                        return;
+                    }
+
+                    console.log("1");
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(seed);
+
+                    console.log("2");
+                    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+
+                    console.log("3");
+                    const hashArray = Array.from(new Uint8Array(hashBuffer));
+                    const hashHex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+
+                    TEXT.value = hashHex.slice(0, length);
+                    console.log(hashHex.slice(0, length));
+                }
+
+
+        </script>
+
+    </head>
+    <body>
+        <table>
+            <tr>
+                <td><input id="I1" type="text" onkeydown="PassControl()"> Insert a password</td>
+                
+            </tr>
+            <tr>
+                <td><p id = "P1"></p></td>
+            </tr>
+            <tr>
+                <td><input id="I2" type="number"> Insert a number for generate the password</td>
+            </tr>
+            <tr>
+                <td><input id="I3"  type="number"> Insert a lenght</td>
+            </tr>
+            <tr>
+                <td><button onclick="generatePassword()">Start</button></td>
+            </tr>
+        </table>
+    </body>
+</html>
